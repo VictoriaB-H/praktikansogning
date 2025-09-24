@@ -1,0 +1,171 @@
+---
+/* Overlay.astro - klient-side JS er indlejret i komponenten.
+   Dette er en "server-side" Astro-komponent, men vi inkluderer
+   et <script type="module"> som kører i browseren og håndterer open/close. */
+---
+
+<div
+  id="cv-overlay-backdrop"
+  aria-hidden="true"
+  class="fixed inset-0 z-50 bg-black bg-opacity-70 transition-opacity duration-500 opacity-0 pointer-events-none"
+>
+  <!-- Slide-panel -->
+  <div
+    id="cv-overlay-panel"
+    role="dialog"
+    aria-modal="true"
+    class="fixed top-0 left-0 h-full w-[92%] md:w-[700px] max-w-full bg-black text-white p-8 overflow-y-auto transform transition-transform duration-500 -translate-x-full"
+  >
+    <!-- Luk-knap -->
+    <button
+      id="cv-overlay-close"
+      aria-label="Luk CV"
+      class="absolute top-6 right-6 text-white text-2xl leading-none focus:outline-none"
+    >
+      ✕
+    </button>
+
+    <!-- INDHOLD: Erstat / tilpas teksten her så den matcher dit CV -->
+    <div class="mt-8">
+      <h1 class="text-xl tracking-widest font-medium mb-4">
+        CV — Victoria Bruun-Henriksen
+      </h1>
+
+      <div class="grid md:grid-cols-3 gap-6 text-sm font-light tracking-wide">
+        <div class="md:col-span-2 space-y-4">
+          <section>
+            <h2 class="uppercase text-xs tracking-widest mb-2">
+              Igangværende uddannelse 2024-2026
+            </h2>
+            <p>Erhvervsakademi København - Multimediedesign</p>
+          </section>
+
+          <section class="mt-4">
+            <h2 class="uppercase text-xs tracking-widest mb-2">
+              Færdiggjorte uddannelser
+            </h2>
+            <p>
+              jan - juni 2022: Fatamorgana, The Danish School of Art Photography
+            </p>
+            <p>aug - dec 2021: Testrup Højskole, den kunstneriske linje</p>
+            <p>jan - apr 2021: Kemi 0-B, HF-enkeltfag Zahles Gymnasium</p>
+            <p>aug 2017 - juni 2020: Det Frie Gymnasium, STX</p>
+            <p>
+              aug 2016 - juni 2017: Viby Efterskole, Efterskolen for Scenekunst
+            </p>
+            <p>2006 - 2016: Folkeskole, Lindevangskolen</p>
+          </section>
+
+          <section class="mt-4">
+            <h2 class="uppercase text-xs tracking-widest mb-2">
+              Fotografisk virksomhed / Udvalgte jobs
+            </h2>
+            <p>2025: SoMe Videografi for Hotel Cecil / Cecil AM</p>
+            <p>
+              2024: RHODFlowers / Tabi Footwear — portrætfotografier og visuals
+              hos natklub Sigurd CPH, Jolene m.fl.
+            </p>
+            <p>
+              2023: Koncertfotografier Amager Bio, RHODFlowers for Stine Goya
+              under CPH fashion week
+            </p>
+            <p>
+              2022: ERIK Arkitekter i magasinet Byggeri — portrætfotografier,
+              RHODFlowers hos AUTOPOUL
+            </p>
+            <p>
+              Fotografassistent for Hannah Skovbjerg; portræt- og
+              eventfotografier for SIND
+            </p>
+          </section>
+
+          <section class="mt-4">
+            <h2 class="uppercase text-xs tracking-widest mb-2">
+              Andet (frivilligt arbejde mv.)
+            </h2>
+            <p>2025: Frivilligt arbejde for Syd For Solen kampagnevideo</p>
+            <p>
+              2024: Frivilligt arbejde for festivalen O Days; Roskilde Festival
+              i Maté Maté baren
+            </p>
+            <p>
+              2023: Tilkaldevikar i børnehuset Nordlys; frivilligt arbejde for
+              CPH:DOX
+            </p>
+            <p>2021: Københavns Kunstskole, malerkursus</p>
+          </section>
+        </div>
+
+        <!-- Højre kolonne: lille grafik / plads til billede -->
+        <aside class="md:col-span-1 flex items-start justify-center">
+          <!-- Hvis du har et asset til blomsten, skift src til dit image eller video. Ellers er dette en placeholder -->
+          <div
+            class="w-44 h-44 bg-white/5 border border-white/10 flex items-center justify-center"
+          >
+            <span class="text-xs">Plads til grafik</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Footer i overlay -->
+      <div class="mt-8 text-xs text-white/80">
+        <p>
+          Vil du have CV'et i PDF? Link: <a
+            href="/cv.pdf"
+            class="underline hover:text-[#6A5AE0]">Download PDF</a
+          >
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  // Enkel client-side logik, ingen frameworks
+  const TRANS_MS = 500;
+  const openTrigger = document.getElementById("open-cv");
+  const backdrop = document.getElementById("cv-overlay-backdrop");
+  const panel = document.getElementById("cv-overlay-panel");
+  const closeBtn = document.getElementById("cv-overlay-close");
+
+  function openOverlay(e) {
+    if (e) e.preventDefault();
+    if (!backdrop || !panel) return;
+    // aktivér backdrop og panel
+    backdrop.classList.remove("pointer-events-none", "opacity-0");
+    backdrop.classList.add("opacity-100");
+    panel.classList.remove("-translate-x-full");
+    panel.classList.add("translate-x-0");
+    // lås scrolling
+    document.documentElement.style.overflow = "hidden";
+    backdrop.setAttribute("aria-hidden", "false");
+    // sæt fokus på luk-knappen
+    setTimeout(() => closeBtn?.focus(), TRANS_MS / 2);
+  }
+
+  function closeOverlay() {
+    if (!backdrop || !panel) return;
+    backdrop.classList.remove("opacity-100");
+    backdrop.classList.add("opacity-0");
+    panel.classList.remove("translate-x-0");
+    panel.classList.add("-translate-x-full");
+    document.documentElement.style.overflow = "";
+    backdrop.setAttribute("aria-hidden", "true");
+    // efter transition, slå pointer-events fra så baggrund igen fungerer
+    setTimeout(() => backdrop.classList.add("pointer-events-none"), TRANS_MS);
+  }
+
+  // events
+  openTrigger?.addEventListener("click", openOverlay);
+  closeBtn?.addEventListener("click", closeOverlay);
+
+  // klik på backdrop (udenfor panel) lukker
+  backdrop?.addEventListener("click", (ev) => {
+    if (ev.target === backdrop) closeOverlay();
+  });
+
+  // ESC key
+  window.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") closeOverlay();
+  });
+</script>
